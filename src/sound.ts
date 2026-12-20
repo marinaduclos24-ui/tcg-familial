@@ -211,23 +211,41 @@ function chime(ac: BaseAudioContext, out: AudioNode, t: number, rarity: Rarity) 
   seq.forEach((f, i) => tone(ac, rv, t + i * 0.09, 'sine', f, f, 1.1, 0.16, 0.006))
 }
 
-/** Léger souffle quand on fait passer une carte. */
-function swipe(ac: BaseAudioContext, out: AudioNode, t: number) {
+/** Une carte qui glisse puis se pose sur la pile (discret, légèrement différent à chaque fois). */
+function swipe(ac: BaseAudioContext, out: AudioNode, t: number, v = 0.5) {
+  const k = 0.85 + v * 0.3 // variation de hauteur
+  // 1. frottement du carton qui glisse
   const n = noise(ac, 0.3)
   const bp = ac.createBiquadFilter()
   bp.type = 'bandpass'
-  bp.Q.value = 0.8
-  bp.frequency.setValueAtTime(900, t)
-  bp.frequency.exponentialRampToValueAtTime(3600, t + 0.2)
+  bp.Q.value = 0.9
+  bp.frequency.setValueAtTime(1300 * k, t)
+  bp.frequency.exponentialRampToValueAtTime(4800 * k, t + 0.16)
   const g = ac.createGain()
   g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(0.16, t + 0.05)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24)
+  g.gain.exponentialRampToValueAtTime(0.2, t + 0.035)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2)
   n.connect(bp)
   bp.connect(g)
   g.connect(out)
   n.start(t)
   n.stop(t + 0.3)
+  // 2. la carte suivante se pose : petit claquement mat
+  const at = t + 0.17
+  const tap = noise(ac, 0.1)
+  const lp = ac.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = 2200 * k
+  const tg = ac.createGain()
+  tg.gain.setValueAtTime(0.0001, at)
+  tg.gain.exponentialRampToValueAtTime(0.22, at + 0.004)
+  tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.06)
+  tap.connect(lp)
+  lp.connect(tg)
+  tg.connect(out)
+  tap.start(at)
+  tap.stop(at + 0.1)
+  tone(ac, out, at, 'sine', 190 * k, 95 * k, 0.07, 0.16, 0.003)
 }
 
 // Exposés pour fabriquer des extraits d'écoute (hors ligne) : voir les essais.
@@ -292,5 +310,5 @@ export function playCardChime(rarity: Rarity) {
 }
 
 export function playSwipe() {
-  withCtx((ac, out, t) => swipe(ac, out, t))
+  withCtx((ac, out, t) => swipe(ac, out, t, Math.random()))
 }
