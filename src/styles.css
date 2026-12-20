@@ -1749,3 +1749,76 @@ button.secondary {
 .version {
   font-family: var(--sans);
 }
+
+/* --- onglet Compte : tous les boutons identiques (0.6.3) --- */
+.account-actions {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.acc-btn,
+.guide > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 18px;
+  margin: 0;
+  border-radius: 12px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  color: var(--or-clair);
+  background: rgba(10, 14, 46, 0.55);
+  border: 1px solid rgba(230, 195, 114, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  list-style: none;
+}
+.guide > summary::-webkit-details-marker {
+  display: none;
+}
+.guide > summary::marker {
+  content: '';
+}
+.guide > summary::after {
+  content: '▾';
+  margin-left: 8px;
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+.guide[open] > summary::after {
+  content: '▴';
+}
+.acc-btn:active,
+.guide > summary:active {
+  filter: brightness(1.15);
+}
+/* le guide ouvert reste dans le même gabarit que les boutons */
+.guide {
+  padding: 0;
+  max-width: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.guide > :not(summary) {
+  margin-left: 4px;
+  margin-right: 4px;
+}
+.form-card {
+  max-width: none;
+  margin-top: 0;
+}
+.form-card button {
+  width: 100%;
+  min-height: 50px;
+}

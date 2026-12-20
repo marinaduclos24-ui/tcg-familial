@@ -70,7 +70,7 @@ function ChangePassword() {
   return (
     <>
       {!open && (
-        <button type="button" className="secondary" onClick={() => { setMsg(null); setOpen(true) }}>
+        <button type="button" className="acc-btn" onClick={() => { setMsg(null); setOpen(true) }}>
           Changer mon mot de passe
         </button>
       )}
@@ -88,7 +88,7 @@ function ChangePassword() {
           <button type="submit" className="primary" disabled={busy}>
             {busy ? 'Un instant…' : 'Valider'}
           </button>
-          <button type="button" className="secondary" onClick={close} disabled={busy}>
+          <button type="button" className="acc-btn" onClick={close} disabled={busy}>
             Annuler
           </button>
         </form>
@@ -105,9 +105,10 @@ export default function Account() {
     <div className="page page-center">
       <h2 className="brand">{profile?.display_name}</h2>
       {profile?.is_admin && <p className="muted">Administratrice</p>}
+      <div className="account-actions">
       <button
         type="button"
-        className="secondary"
+        className="acc-btn"
         aria-pressed={sound}
         onClick={() => {
           const next = !sound
@@ -122,17 +123,18 @@ export default function Account() {
       <InstallGuide />
       {profile?.is_admin && (
         <>
-          <Link to="/admin/membres" className="muted">
+          <Link to="/admin/membres" className="acc-btn">
             Membres et sauvegarde
           </Link>
-          <Link to="/admin/catalogue" className="muted">
+          <Link to="/admin/catalogue" className="acc-btn">
             Contrôle du catalogue
           </Link>
         </>
       )}
-      <button type="button" className="secondary" onClick={signOut}>
+      <button type="button" className="acc-btn" onClick={signOut}>
         Se déconnecter
       </button>
+      </div>
       <p className="version">v{APP_VERSION}</p>
     </div>
   )

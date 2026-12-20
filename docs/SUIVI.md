@@ -74,3 +74,4 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 - Les vidéos `booster_flottant.mp4`, `booster_ouverture.mp4` et `booster_poster.jpg` ne sont plus utilisées (suppression facultative dans GitHub).
 - 0.6.1 : sons d'ouverture fabriqués par le navigateur (`src/sound.ts`) : montée en tension, craquement, grondement et carillon du flash qui s'enrichissent avec la rareté (nappe de voix et étincelles pour l'épique et le légendaire), petit carillon à l'apparition d'une carte épique/légendaire, souffle au passage d'une carte. Interrupteur « Sons » dans l'onglet Compte (mémorisé sur l'appareil).
 - 0.6.2 : son de passage de carte retravaillé (frottement du carton puis léger claquement quand la suivante se pose, variation à chaque carte).
+- 0.6.3 : onglet Compte, tous les boutons (sons, mot de passe, installation, membres, catalogue, déconnexion) ont le même gabarit.
