@@ -939,3 +939,96 @@ button:disabled {
 .stat-row.total {
   margin-top: 6px;
 }
+
+.version-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.login .muted {
+  font-size: 0.92rem;
+}
+
+.login .link {
+  align-self: center;
+}
+
+/* --- administration des membres --- */
+
+.admin-members {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.member {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(27, 31, 92, 0.5);
+  border: 1px solid rgba(224, 178, 90, 0.25);
+}
+
+.member.off {
+  opacity: 0.65;
+}
+
+.member-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-mail {
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.member-stats {
+  display: flex;
+  gap: 14px;
+  margin: 6px 0;
+  font-size: 0.88rem;
+}
+
+.member-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.member-actions button {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--or-clair);
+  border: 1px solid rgba(224, 178, 90, 0.5);
+}
+
+.warn-tag {
+  color: var(--erreur);
+  border-color: var(--erreur);
+}
+
+.brand.small {
+  font-size: 1.15rem;
+  margin-top: 10px;
+}

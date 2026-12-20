@@ -103,9 +103,14 @@ export default function Account() {
       {profile?.is_admin && <p className="muted">Administratrice</p>}
       <ChangePassword />
       {profile?.is_admin && (
-        <Link to="/admin/catalogue" className="muted">
-          Contrôle du catalogue
-        </Link>
+        <>
+          <Link to="/admin/membres" className="muted">
+            Membres et sauvegarde
+          </Link>
+          <Link to="/admin/catalogue" className="muted">
+            Contrôle du catalogue
+          </Link>
+        </>
       )}
       <button type="button" className="secondary" onClick={signOut}>
         Se déconnecter

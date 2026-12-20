@@ -7,6 +7,7 @@ import Album from './pages/Album'
 import Account from './pages/Account'
 import Notice from './pages/Notice'
 import AdminCatalogue from './pages/AdminCatalogue'
+import AdminMembres from './pages/AdminMembres'
 
 export default function App() {
   const { status, signOut, retry } = useAuth()
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/album" element={<Album />} />
         <Route path="/compte" element={<Account />} />
         <Route path="/admin/catalogue" element={<AdminCatalogue />} />
+        <Route path="/admin/membres" element={<AdminMembres />} />
         <Route path="*" element={<Navigate to="/boosters" replace />} />
       </Route>
     </Routes>

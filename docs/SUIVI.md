@@ -8,8 +8,8 @@
 | 3 | Moteur de tirage et simulation | Terminée |
 | 4 | Stock, régénération, ouverture atomique (005_ouverture.sql) | Terminée |
 | 5 | Écran des boosters et animations (v0.3.0) | Terminée |
-| 6 | Album (v0.4.0) | Livrée, à valider |
-| 7 | Administration, finitions, sauvegardes | À faire |
+| 6 | Album (v0.4.0) | Terminée |
+| 7 | Administration, mot de passe provisoire, installation, sauvegarde (v0.5.1) | Livrée, à valider |
 
 ## Décisions techniques
 
@@ -50,3 +50,11 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 - Vue agrandie (fond flouté, fermeture par X / clic extérieur / Échap), message pour une carte non découverte.
 - Progression : découvertes / total, %, barre, exemplaires possédés, détail par rareté. Seules les cartes actives comptent.
 - Le booster s'ouvre aussi au simple toucher (téléphone).
+
+## Étape 7 — Finitions (livrée, v0.5.0)
+
+- « Mot de passe oublié » : aucun e-mail. Le lien sur la connexion renvoie vers l'administratrice, qui définit un mot de passe provisoire depuis la page Membres (`008_mot_de_passe.sql`) ; le membre le change ensuite dans Compte. Raison : l'envoi d'e-mails par défaut de Supabase n'écrit qu'aux membres de l'équipe du projet et les modèles ne sont pas modifiables sur un nouveau projet gratuit. Piste ultérieure : SMTP personnalisé (Brevo, Resend).
+- Page `/admin/membres` (administratrice) : liste des membres (cartes, exemplaires, boosters, dernière connexion), suspendre/réautoriser, remise à zéro d'un membre (confirmation par saisie du nom), sauvegarde JSON téléchargeable. SQL : `007_admin.sql`.
+- Ajout d'un membre : Supabase > Authentication > Users > Add user ; le profil et le stock sont créés automatiquement.
+- Installation sur l'écran d'accueil : `manifest.webmanifest` + icônes (sans service worker, pour éviter d'afficher d'anciennes versions du site).
+- Avant le lancement : remettre chaque membre à zéro (page Membres), vérifier le catalogue (page Contrôle du catalogue), télécharger une sauvegarde.

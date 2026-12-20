@@ -15,6 +15,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [forgot, setForgot] = useState(false)
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -59,8 +60,17 @@ export default function Login() {
         <button type="submit" className="primary" disabled={busy}>
           {busy ? 'Connexion…' : 'Se connecter'}
         </button>
+        <button type="button" className="link" onClick={() => setForgot((v) => !v)}>
+          Mot de passe oublié ?
+        </button>
+        {forgot && (
+          <p className="muted">
+            Demande à Marina de te donner un nouveau mot de passe provisoire. Tu pourras ensuite le changer toi-même
+            dans l'onglet Compte.
+          </p>
+        )}
       </form>
-      <p className="version">v{APP_VERSION}</p>
+      <p className="version version-fixed">v{APP_VERSION}</p>
     </div>
   )
 }
