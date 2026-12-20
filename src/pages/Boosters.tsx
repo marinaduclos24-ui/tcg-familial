@@ -376,8 +376,8 @@ function Reveal(props: { opening: Opening; startIndex: number; onDone: () => voi
     const speed = dist / Math.max(1, performance.now() - o.t) // px/ms
     if (dist > 90 || (dist > 30 && speed > 0.5)) {
       advance(dx, dy)
-    } else if (!moved.current && e.pointerType === 'mouse') {
-      advance(1, -0.3) // simple clic (ordinateur) : la carte part vers la droite
+    } else if (!moved.current) {
+      advance(1, -0.3) // simple clic ou toucher : la carte part vers la droite
     } else {
       setDrag({ x: 0, y: 0, active: false })
     }

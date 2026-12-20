@@ -1032,3 +1032,34 @@ button:disabled {
   font-size: 1.15rem;
   margin-top: 10px;
 }
+
+/* --- champ mot de passe avec œil --- */
+
+.pw-wrap {
+  position: relative;
+  display: flex;
+}
+
+.pw-wrap input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.pw-eye {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--discret);
+  background: none;
+  border: none;
+}
+
+.pw-eye[aria-pressed='true'] {
+  color: var(--or-clair);
+}

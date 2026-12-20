@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { supabase } from '../supabase'
+import PasswordInput from '../components/PasswordInput'
 
 const MIN_LENGTH = 8
 
@@ -74,13 +75,13 @@ function ChangePassword() {
       {open && (
         <form className="form-card" onSubmit={submit}>
           <label htmlFor="pw-old">Mot de passe actuel</label>
-          <input id="pw-old" type="password" autoComplete="current-password" value={current}
+          <PasswordInput id="pw-old" autoComplete="current-password" value={current}
             onChange={(e) => setCurrent(e.target.value)} required />
           <label htmlFor="pw-new">Nouveau mot de passe ({MIN_LENGTH} caractères minimum)</label>
-          <input id="pw-new" type="password" autoComplete="new-password" value={next}
+          <PasswordInput id="pw-new" autoComplete="new-password" value={next}
             onChange={(e) => setNext(e.target.value)} required />
           <label htmlFor="pw-again">Nouveau mot de passe, une seconde fois</label>
-          <input id="pw-again" type="password" autoComplete="new-password" value={again}
+          <PasswordInput id="pw-again" autoComplete="new-password" value={again}
             onChange={(e) => setAgain(e.target.value)} required />
           <button type="submit" className="primary" disabled={busy}>
             {busy ? 'Un instant…' : 'Valider'}

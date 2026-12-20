@@ -58,3 +58,7 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 - Ajout d'un membre : Supabase > Authentication > Users > Add user ; le profil et le stock sont créés automatiquement.
 - Installation sur l'écran d'accueil : `manifest.webmanifest` + icônes (sans service worker, pour éviter d'afficher d'anciennes versions du site).
 - Avant le lancement : remettre chaque membre à zéro (page Membres), vérifier le catalogue (page Contrôle du catalogue), télécharger une sauvegarde.
+
+## Versions de correctifs
+
+- 0.5.2 : œil pour afficher/masquer les mots de passe (connexion, changement de mot de passe) ; les cartes de la révélation passent aussi au simple toucher.

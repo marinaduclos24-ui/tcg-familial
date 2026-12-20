@@ -1,6 +1,7 @@
 import { APP_VERSION } from '../version'
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
+import PasswordInput from '../components/PasswordInput'
 
 function frenchError(message: string): string {
   if (/invalid login credentials/i.test(message)) return 'E-mail ou mot de passe incorrect.'
@@ -44,8 +45,7 @@ export default function Login() {
         </label>
         <label>
           <span>Mot de passe</span>
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             required
             value={password}
