@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
 import Card from '../components/Card'
 import BoosterStage from '../components/BoosterStage'
+import { playCardChime, playSwipe } from '../sound'
 import { cardImageUrl, type CardData, type Rarity } from '../cards'
 
 // --- Types des réponses du serveur (fonctions de 005_ouverture.sql) ---
@@ -262,8 +263,18 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
     })
   }, [cards])
 
+  // Petit carillon quand une carte épique ou légendaire apparaît (pas pour la première : le flash l'a déjà annoncée)
+  const shown = useRef(startIndex)
+  useEffect(() => {
+    if (index === shown.current) return
+    shown.current = index
+    const r = cards[index]?.rarity
+    if (r === 'epique' || r === 'legendaire') playCardChime(r)
+  }, [index, cards])
+
   const advance = (dx: number, dy: number) => {
     if (leaving) return
+    playSwipe()
     const norm = Math.hypot(dx, dy) || 1
     const far = Math.max(window.innerWidth, window.innerHeight) * 1.3
     setLeaving({ x: (dx / norm) * far, y: (dy / norm) * far })

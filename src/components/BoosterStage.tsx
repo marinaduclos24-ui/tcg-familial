@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { Rarity } from '../cards'
+import { playCue, unlockAudio } from '../sound'
 
 // Booster et animation d'ouverture, entièrement dessinés par le navigateur
 // (aucune vidéo) : repos flottant, fissure de haut en bas, déchirure en deux
@@ -221,6 +222,8 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
     let ov = -1 // temps d'animation virtuel depuis le toucher (ms), -1 = repos
     let wasOpening = false
     let peaked = false
+    let tearDone = false
+    let flashDone = false
     let burstKey = ''
     let B = makeBurst(IDLE, 0)
 
@@ -239,6 +242,9 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
       if (L.opening && !wasOpening) {
         ov = 0
         peaked = false
+        tearDone = false
+        flashDone = false
+        playCue('charge', null)
       }
       if (!L.opening) {
         ov = -1
@@ -247,6 +253,14 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
       wasOpening = L.opening
       if (ov >= 0 && !peaked) {
         if (!(ov >= T_HOLD && !L.rarity)) ov += dt
+        if (ov >= 1000 && !tearDone) {
+          tearDone = true
+          playCue('tear', L.rarity)
+        }
+        if (ov >= T_FLASH && !flashDone) {
+          flashDone = true
+          playCue('flash', L.rarity)
+        }
         if (ov >= T_PEAK) {
           ov = T_PEAK
           peaked = true
@@ -420,6 +434,7 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
   }, [])
 
   const down = (e: React.PointerEvent) => {
+    unlockAudio()
     if (opening) return
     start.current = { x: e.clientX, y: e.clientY }
     fired.current = false
@@ -432,6 +447,7 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
     }
   }
   const up = () => {
+    unlockAudio()
     if (!opening && start.current && !fired.current) onTrigger() // clic ou simple toucher
     start.current = null
   }

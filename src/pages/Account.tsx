@@ -5,6 +5,7 @@ import { useAuth } from '../AuthContext'
 import { supabase } from '../supabase'
 import PasswordInput from '../components/PasswordInput'
 import InstallGuide from '../components/InstallGuide'
+import { isSoundOn, setSoundOn, playCardChime } from '../sound'
 
 const MIN_LENGTH = 8
 
@@ -99,10 +100,24 @@ function ChangePassword() {
 
 export default function Account() {
   const { profile, signOut } = useAuth()
+  const [sound, setSound] = useState(isSoundOn())
   return (
     <div className="page page-center">
       <h2 className="brand">{profile?.display_name}</h2>
       {profile?.is_admin && <p className="muted">Administratrice</p>}
+      <button
+        type="button"
+        className="secondary"
+        aria-pressed={sound}
+        onClick={() => {
+          const next = !sound
+          setSoundOn(next)
+          setSound(next)
+          if (next) playCardChime('legendaire')
+        }}
+      >
+        Sons : {sound ? 'activés' : 'désactivés'}
+      </button>
       <ChangePassword />
       <InstallGuide />
       {profile?.is_admin && (
