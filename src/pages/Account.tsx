@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import { supabase } from '../supabase'
 import PasswordInput from '../components/PasswordInput'
+import InstallGuide from '../components/InstallGuide'
 
 const MIN_LENGTH = 8
 
@@ -103,6 +104,7 @@ export default function Account() {
       <h2 className="brand">{profile?.display_name}</h2>
       {profile?.is_admin && <p className="muted">Administratrice</p>}
       <ChangePassword />
+      <InstallGuide />
       {profile?.is_admin && (
         <>
           <Link to="/admin/membres" className="muted">

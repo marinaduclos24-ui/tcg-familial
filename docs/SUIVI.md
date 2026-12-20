@@ -62,3 +62,4 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 ## Versions de correctifs
 
 - 0.5.2 : œil pour afficher/masquer les mots de passe (connexion, changement de mot de passe) ; les cartes de la révélation passent aussi au simple toucher.
+- 0.5.3 : guide « Installer l'application » (iPhone, Android, ordinateur) dans l'onglet Compte.
