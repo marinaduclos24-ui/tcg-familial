@@ -276,6 +276,7 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
     let peaked = false
     let tearDone = false
     let flashDone = false
+    let tensionDone = false
     let burstKey = ''
     let B = makeBurst(IDLE, 0)
     let ema = 16
@@ -317,6 +318,7 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
         peaked = false
         tearDone = false
         flashDone = false
+        tensionDone = false
         playCue('charge', null)
       }
       if (!L.opening) {
@@ -325,7 +327,16 @@ export default function BoosterStage({ opening, rarity, onTrigger, onPeak }: Pro
       }
       wasOpening = L.opening
       if (ov >= 0 && !peaked) {
-        if (!(ov >= T_HOLD && !L.rarity)) ov += dt
+        // Légendaire : ralenti juste avant le flash, pour faire monter la tension
+        let rate = 1
+        if (L.rarity === 'legendaire' && ov >= 800 && ov < 1200) {
+          rate = 1 - 0.72 * Math.pow(Math.sin(Math.PI * cl(ov, 800, 1200)), 0.5)
+          if (!tensionDone && ov >= 850) {
+            tensionDone = true
+            playCue('tension', L.rarity)
+          }
+        }
+        if (!(ov >= T_HOLD && !L.rarity)) ov += dt * rate
         if (ov >= 1000 && !tearDone) {
           tearDone = true
           playCue('tear', L.rarity)

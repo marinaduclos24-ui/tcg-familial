@@ -3,7 +3,7 @@
 
 import type { Rarity } from './cards'
 
-export type Cue = 'charge' | 'tear' | 'flash'
+export type Cue = 'charge' | 'tear' | 'flash' | 'tension'
 
 const KEY = 'tcg-sons'
 
@@ -134,6 +134,19 @@ function tear(ac: BaseAudioContext, out: AudioNode, t: number) {
   tone(ac, out, t, 'triangle', 320, 90, 0.35, 0.18, 0.005)
 }
 
+/** Ralenti d'une légendaire : battements de cœur et note qui monte, juste avant le flash. */
+function tension(ac: BaseAudioContext, out: AudioNode, t: number) {
+  const beats = [0, 0.26, 0.62, 0.86]
+  beats.forEach((b, i) => {
+    const p = 0.55 + i * 0.12
+    tone(ac, out, t + b, 'sine', 90, 38, 0.22, p, 0.006)
+    tone(ac, out, t + b, 'triangle', 180, 60, 0.12, p * 0.25, 0.004)
+  })
+  const rv = reverb(ac, out, 0.3)
+  tone(ac, rv, t, 'sine', 320, 1900, 1.3, 0.1, 0.9)
+  tone(ac, rv, t + 0.1, 'triangle', 640, 3600, 1.2, 0.04, 0.9)
+}
+
 const NOTES = [659.25, 783.99, 987.77, 1318.51, 1567.98, 1975.53] // mi sol si mi sol si
 const COUNT: Record<Rarity, number> = { commune: 2, rare: 3, epique: 4, legendaire: 6 }
 
@@ -249,7 +262,7 @@ function swipe(ac: BaseAudioContext, out: AudioNode, t: number, v = 0.5) {
 }
 
 // Exposés pour fabriquer des extraits d'écoute (hors ligne) : voir les essais.
-export const synth = { charge, tear, flash, chime, swipe }
+export const synth = { charge, tear, flash, chime, swipe, tension }
 
 // ---------- lecture dans le navigateur ----------
 
@@ -301,6 +314,7 @@ export function playCue(cue: Cue, rarity: Rarity | null) {
   withCtx((ac, out, t) => {
     if (cue === 'charge') charge(ac, out, t)
     else if (cue === 'tear') tear(ac, out, t)
+    else if (cue === 'tension') tension(ac, out, t)
     else flash(ac, out, t, rarity ?? 'commune')
   })
 }

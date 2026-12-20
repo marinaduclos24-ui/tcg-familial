@@ -1889,3 +1889,205 @@ button.secondary {
 .chip-new {
   border-color: rgba(230, 195, 114, 0.6);
 }
+
+/* --- carte 3D de l'album (0.8.0) --- */
+.tilt {
+  width: 100%;
+  perspective: 1100px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tilt:active {
+  cursor: grabbing;
+}
+.tilt-in {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 845 / 1184;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tilt-back {
+  transform: rotateY(180deg);
+}
+.tilt-glare,
+.holo {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.5% / 3.2%;
+  pointer-events: none;
+}
+.tilt-glare {
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.95), transparent 58%);
+}
+.holo {
+  mix-blend-mode: color-dodge;
+  background-size: 280% 280%;
+  background-position: var(--hx, 50%) var(--hy, 50%);
+}
+.holo-leg {
+  background-image: linear-gradient(
+    115deg,
+    transparent 22%,
+    rgba(255, 215, 120, 0.9) 34%,
+    rgba(255, 120, 200, 0.8) 44%,
+    rgba(120, 210, 255, 0.85) 54%,
+    rgba(160, 255, 190, 0.8) 64%,
+    transparent 76%
+  );
+}
+.holo-epi {
+  background-image: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(190, 120, 255, 0.85) 38%,
+    rgba(255, 140, 220, 0.7) 48%,
+    rgba(130, 170, 255, 0.85) 58%,
+    transparent 72%
+  );
+}
+.zoom-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(239, 233, 248, 0.7);
+  text-shadow: 0 0 8px #000;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.zoom-hint.gone {
+  opacity: 0;
+}
+
+/* --- écran de chargement (0.8.0) --- */
+.splash {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.splash-compact {
+  min-height: 0;
+  height: 100%;
+}
+.splash-emblem {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(230, 195, 114, 0.7);
+  box-shadow: 0 0 0 6px #0a0e2e, 0 0 0 7px rgba(230, 195, 114, 0.35), 0 0 40px rgba(110, 80, 255, 0.55);
+  animation: splash-glow 2.4s ease-in-out infinite;
+}
+.splash-swirl {
+  width: 100%;
+  height: 100%;
+  background: #070a1f url('/cards/dos_de_carte.webp') 50% 49% / 250% no-repeat;
+  animation: splash-spin 14s linear infinite;
+}
+.splash-bar {
+  width: 110px;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(239, 233, 248, 0.12);
+}
+.splash-bar i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--or-degrade);
+  box-shadow: 0 0 10px rgba(230, 195, 114, 0.8);
+  animation: splash-bar 1.3s ease-in-out infinite;
+}
+@keyframes splash-spin {
+  to {
+    transform: rotate(360deg) scale(1.02);
+  }
+}
+@keyframes splash-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 6px #0a0e2e, 0 0 0 7px rgba(230, 195, 114, 0.35), 0 0 26px rgba(110, 80, 255, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 6px #0a0e2e, 0 0 0 7px rgba(230, 195, 114, 0.5), 0 0 52px rgba(140, 110, 255, 0.75);
+  }
+}
+@keyframes splash-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(280%);
+  }
+}
+
+/* --- point doré sur l'onglet Album --- */
+.tab-icon {
+  position: relative;
+  display: inline-flex;
+}
+.tab-dot {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6d0, #e6c372 60%, #b98a3a);
+  box-shadow: 0 0 8px 2px rgba(230, 195, 114, 0.85);
+  animation: dot-pulse 1.8s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.8;
+  }
+}
+
+/* --- transition entre les onglets --- */
+.route {
+  height: 100%;
+  min-height: 100%;
+  animation: route-in 0.26s ease-out both;
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 0) * 22px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route,
+  .splash-swirl,
+  .tab-dot,
+  .bs-hint span {
+    animation: none;
+  }
+}

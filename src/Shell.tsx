@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { fetchNewCount, onCardsChanged } from './newCards'
 
 const iconProps = {
   width: 24,
@@ -48,16 +50,52 @@ const tabs = [
   { to: '/compte', label: 'Compte', Icon: AccountIcon },
 ]
 
+const ORDER = ['/boosters', '/album', '/compte']
+const tabIndex = (path: string) => {
+  const i = ORDER.findIndex((p) => path.startsWith(p))
+  return i >= 0 ? i : path.startsWith('/admin') ? 2 : 0
+}
+
 export default function Shell() {
+  const { pathname } = useLocation()
+  const [newCount, setNewCount] = useState(0)
+  const prev = useRef(tabIndex(pathname))
+  const dir = Math.sign(tabIndex(pathname) - prev.current)
+  useEffect(() => {
+    prev.current = tabIndex(pathname)
+  }, [pathname])
+
+  // Pastille dorée sur l'onglet Album : cartes pas encore regardées
+  useEffect(() => {
+    let alive = true
+    const refresh = () => {
+      fetchNewCount().then((n) => alive && setNewCount(n))
+    }
+    refresh()
+    const off = onCardsChanged(refresh)
+    const vis = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', vis)
+    return () => {
+      alive = false
+      off()
+      document.removeEventListener('visibilitychange', vis)
+    }
+  }, [pathname])
+
   return (
     <div className="shell">
       <main className="shell-main">
-        <Outlet />
+        <div key={pathname} className="route" style={{ ['--dir' as string]: dir }}>
+          <Outlet />
+        </div>
       </main>
       <nav className="tabbar" aria-label="Navigation principale">
         {tabs.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>
-            <Icon />
+            <span className="tab-icon">
+              <Icon />
+              {to === '/album' && newCount > 0 && <i className="tab-dot" aria-label={`${newCount} nouvelle(s) carte(s)`} />}
+            </span>
             <span>{label}</span>
           </NavLink>
         ))}

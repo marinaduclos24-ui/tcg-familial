@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import Shell from './Shell'
+import Splash from './components/Splash'
 import Login from './pages/Login'
 import Boosters from './pages/Boosters'
 import Album from './pages/Album'
@@ -12,7 +13,7 @@ import AdminMembres from './pages/AdminMembres'
 export default function App() {
   const { status, signOut, retry } = useAuth()
 
-  if (status === 'loading') return <div className="screen" aria-busy="true" />
+  if (status === 'loading') return <Splash />
   if (status === 'signedOut') return <Login />
   if (status === 'blocked') {
     return (

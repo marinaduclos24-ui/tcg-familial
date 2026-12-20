@@ -4,6 +4,8 @@ import Card from '../components/Card'
 import BoosterStage from '../components/BoosterStage'
 import { playCardChime, playSwipe } from '../sound'
 import { isRecapOn } from '../settings'
+import Splash from '../components/Splash'
+import { notifyCardsChanged } from '../newCards'
 import { cardImageUrl, type CardData, type Rarity } from '../cards'
 
 // --- Types des réponses du serveur (fonctions de 005_ouverture.sql) ---
@@ -181,6 +183,7 @@ export default function Boosters() {
     setOpening(null)
     openingRef.current = null
     setBest(null)
+    notifyCardsChanged()
     await refreshStatus()
     setPhase('idle')
   }, [refreshStatus])
@@ -191,7 +194,11 @@ export default function Boosters() {
   }, [])
 
   if (phase === 'loading') {
-    return <div className="bz" style={{ backgroundImage: `url(${FOND})` }} aria-busy="true" />
+    return (
+      <div className="bz" style={{ backgroundImage: `url(${FOND})` }}>
+        <Splash compact />
+      </div>
+    )
   }
 
   if (phase === 'error') {

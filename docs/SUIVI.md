@@ -82,3 +82,10 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 - Compte : note « Comment ça marche ? », réglage « Récapitulatif après ouverture » (activé par défaut).
 - Révélation : écran récapitulatif des 5 cartes (cartes NEW marquées) après la dernière carte, désactivable dans Compte.
 - Album : puce « Nouvelles · N » qui n'affiche que les cartes jamais regardées (liste figée pendant la consultation).
+
+## 0.8.0 — Finitions
+- Album : la carte en zoom est en 3D (TiltCard) : on la saisit et on la fait tourner dans toutes les directions, recto/verso (dos de carte), un toucher la retourne. Reflet holographique sur les épiques (violet) et légendaires (arc-en-ciel) qui suit l'inclinaison.
+- Point doré sur l'onglet Album tant qu'il reste des cartes jamais regardées (src/newCards.ts).
+- Légendaire : ralenti juste avant le flash + battements de cœur (son « tension »).
+- Écran de chargement avec l'emblème du portail (Splash + écran de démarrage dans index.html).
+- Transitions entre onglets (glissement léger, selon le sens).

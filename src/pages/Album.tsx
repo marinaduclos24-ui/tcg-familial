@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../supabase'
 import Card from '../components/Card'
+import TiltCard from '../components/TiltCard'
+import Splash from '../components/Splash'
+import { notifyCardsChanged } from '../newCards'
 import { RARITY_LABEL, type CardData, type Rarity } from '../cards'
 
 type Cat = { id: number; name: string }
@@ -149,11 +152,11 @@ export default function Album() {
     if (!o.seen) {
       // Le badge NEW disparaît définitivement dès la consultation
       setOwned((prev) => ({ ...prev, [c.id]: { ...prev[c.id], seen: true } }))
-      supabase.rpc('mark_card_seen', { p_card_id: c.id }).then(() => {})
+      supabase.rpc('mark_card_seen', { p_card_id: c.id }).then(() => notifyCardsChanged())
     }
   }
 
-  if (loadState === 'loading') return <div className="page" aria-busy="true" />
+  if (loadState === 'loading') return <Splash compact />
   if (loadState === 'error') {
     return (
       <div className="page page-center">
@@ -276,7 +279,7 @@ export default function Album() {
             ×
           </button>
           <div className="zoom-card" onClick={(e) => e.stopPropagation()}>
-            <Card card={zoomCard} />
+            <TiltCard card={zoomCard} />
           </div>
         </div>
       )}

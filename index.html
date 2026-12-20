@@ -14,9 +14,14 @@
     <link rel="preload" as="image" href="%BASE_URL%anim/fond.jpg" />
     <title>TCG Familial</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0d26'/%3E%3Cpath d='M16 4l5 12-5 12-5-12z' fill='%23e0b25a'/%3E%3C/svg%3E" />
+    <style>
+      html,body{margin:0;background:#070a1f}
+      .boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 110% 55% at 50% 0%,rgba(86,52,170,.45),transparent 70%),#070a1f}
+      .boot i{width:104px;height:104px;border-radius:50%;border:2px solid rgba(230,195,114,.7);box-shadow:0 0 0 6px #0a0e2e,0 0 0 7px rgba(230,195,114,.35),0 0 40px rgba(110,80,255,.55);background:#070a1f url(%BASE_URL%cards/dos_de_carte.webp) 50% 49%/250% no-repeat}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot"><i></i></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
