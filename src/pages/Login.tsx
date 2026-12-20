@@ -31,7 +31,9 @@ export default function Login() {
   return (
     <div className="screen screen-center">
       <form className="login" onSubmit={onSubmit}>
+        <div className="login-emblem" aria-hidden />
         <h1 className="brand">TCG Familial</h1>
+        <div className="divider" aria-hidden />
         <label>
           <span>Adresse e-mail</span>
           <input

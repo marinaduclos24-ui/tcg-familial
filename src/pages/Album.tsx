@@ -232,7 +232,7 @@ export default function Album() {
         {visible.map((c) => {
           const o = owned[c.id]
           return (
-            <button key={c.id} className="album-cell" onClick={() => open(c)} aria-label={o ? c.name : 'Carte non découverte'}>
+            <button key={c.id} className={"album-cell" + (owned[c.id] ? " r-" + c.rarity : "")} onClick={() => open(c)} aria-label={o ? c.name : 'Carte non découverte'}>
               <Card card={c} back={!o} thumb />
               {o && <span className="album-qty">×{o.quantity}</span>}
               {o && o.quantity === 1 && !o.seen && <span className="album-new">NEW</span>}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
 import Card from '../components/Card'
-import { cardImageUrl, type CardData } from '../cards'
+import BoosterStage from '../components/BoosterStage'
+import { cardImageUrl, type CardData, type Rarity } from '../cards'
 
 // --- Types des réponses du serveur (fonctions de 005_ouverture.sql) ---
 type Status = {
@@ -24,10 +25,19 @@ type Opening = {
 type Phase = 'loading' | 'idle' | 'opening' | 'reveal' | 'error'
 
 const base = import.meta.env.BASE_URL
-const VIDEO_FLOAT = `${base}anim/booster_flottant.mp4`
-const VIDEO_OPEN = `${base}anim/booster_ouverture.mp4`
-const POSTER = `${base}anim/booster_poster.jpg`
 const FOND = `${base}anim/fond.jpg`
+
+const RANK: Rarity[] = ['commune', 'rare', 'epique', 'legendaire']
+
+// Meilleure rareté du booster : elle donne sa couleur au flash d'ouverture
+function bestRarity(cards: { rarity: Rarity }[]): Rarity {
+  let best = 0
+  for (const c of cards) best = Math.max(best, RANK.indexOf(c.rarity))
+  return RANK[best]
+}
+
+// Un booster se recharge toutes les 10 minutes (anneau du compte à rebours)
+const BOOSTER_SECONDS = 600
 
 function newRequestId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -55,8 +65,8 @@ export default function Boosters() {
   const deadline = useRef<number | null>(null)
   const requestId = useRef<string | null>(null)
   const busy = useRef(false)
-  const floatRef = useRef<HTMLVideoElement>(null)
-  const openRef = useRef<HTMLVideoElement>(null)
+  const [best, setBest] = useState<Rarity | null>(null)
+  const openingRef = useRef<Opening | null>(null)
 
   // --- Stock et compte à rebours (heure du serveur, affichage local) ---
   const applyStatus = useCallback((s: Status) => {
@@ -132,24 +142,9 @@ export default function Boosters() {
     setPhase('opening')
     if (!requestId.current) requestId.current = newRequestId()
 
-    const video = openRef.current
-    const videoDone = new Promise<void>((resolve) => {
-      if (!video) return resolve()
-      let finished = false
-      const done = () => {
-        if (finished) return
-        finished = true
-        resolve()
-      }
-      video.onended = done
-      video.onerror = done
-      window.setTimeout(done, 6000) // sécurité si la vidéo ne démarre pas
-      video.currentTime = 0
-      video.play().catch(done)
-    })
-
-    const result = supabase.rpc('open_booster', { p_request_id: requestId.current })
-    const [res] = await Promise.all([result, videoDone])
+    setBest(null)
+    openingRef.current = null
+    const res = await supabase.rpc('open_booster', { p_request_id: requestId.current })
 
     if (res.error || !res.data) {
       const code = res.error?.message ?? ''
@@ -163,7 +158,6 @@ export default function Boosters() {
         // Problème réseau : on garde la même demande, la réessayer est sans risque
         setMessage('Connexion instable. Réessaie dans un instant.')
       }
-      openRef.current?.pause()
       await refreshStatus()
       setPhase('idle')
       busy.current = false
@@ -173,26 +167,26 @@ export default function Boosters() {
     requestId.current = null
     const o = res.data as Opening
     if (o.status) applyStatus(o.status)
+    openingRef.current = o
     setOpening(o)
     setStartIndex(o.resumed ? Math.min(o.revealed_count, o.cards.length - 1) : 0)
-    setPhase('reveal')
+    setBest(bestRarity(o.cards))
+    // La phase passe à « reveal » quand l'animation atteint son flash blanc (onPeak)
     busy.current = false
   }, [phase, status, applyStatus, refreshStatus])
 
   const finishReveal = useCallback(async () => {
     setOpening(null)
+    openingRef.current = null
+    setBest(null)
     await refreshStatus()
-    openRef.current?.pause()
     setPhase('idle')
   }, [refreshStatus])
 
-  // Lecture de la boucle uniquement quand le booster est visible
-  useEffect(() => {
-    const v = floatRef.current
-    if (!v) return
-    if (phase === 'idle') v.play().catch(() => {})
-    else v.pause()
-  }, [phase, status?.stock])
+  // L'écran est tout blanc : on passe à la révélation des cartes
+  const onPeak = useCallback(() => {
+    if (openingRef.current) setPhase('reveal')
+  }, [])
 
   if (phase === 'loading') {
     return <div className="bz" style={{ backgroundImage: `url(${FOND})` }} aria-busy="true" />
@@ -226,6 +220,11 @@ export default function Boosters() {
           </div>
           {remaining != null && (
             <div className="bz-pill">
+              <span
+                className="bz-ring"
+                style={{ ['--p' as string]: Math.max(0, Math.min(100, (1 - remaining / BOOSTER_SECONDS) * 100)) } as React.CSSProperties}
+                aria-hidden
+              />
               <span className="bz-label">Prochain</span>
               <span className="bz-value">{fmt(remaining)}</span>
             </div>
@@ -233,95 +232,22 @@ export default function Boosters() {
         </header>
       )}
 
-      {showBooster && hasBooster && (
-        <Booster
-          locked={phase === 'opening'}
-          onTrigger={startOpening}
-          floatRef={floatRef}
-          openRef={openRef}
-          opening={phase === 'opening'}
-        />
-      )}
-      {/* La vidéo d'ouverture reste montée même sans stock pour terminer l'animation du dernier booster */}
-      {showBooster && !hasBooster && phase === 'opening' && (
-        <Booster locked onTrigger={() => {}} floatRef={floatRef} openRef={openRef} opening />
+      {showBooster && (hasBooster || phase === 'opening') && (
+        <BoosterStage opening={phase === 'opening'} rarity={best} onTrigger={startOpening} onPeak={onPeak} />
       )}
 
       {message && phase === 'idle' && <p className="bz-msg">{message}</p>}
 
       {phase === 'reveal' && opening && (
-        <Reveal opening={opening} startIndex={startIndex} onDone={finishReveal} />
+        <Reveal opening={opening} startIndex={startIndex} rarity={best ?? bestRarity(opening.cards)} onDone={finishReveal} />
       )}
     </div>
   )
 }
 
-// --- Le booster : clic (ordinateur) ou glissement du doigt (téléphone) ---
-function Booster(props: {
-  locked: boolean
-  opening: boolean
-  onTrigger: () => void
-  floatRef: React.RefObject<HTMLVideoElement>
-  openRef: React.RefObject<HTMLVideoElement>
-}) {
-  const { locked, opening, onTrigger, floatRef, openRef } = props
-  const start = useRef<{ x: number; y: number } | null>(null)
-  const fired = useRef(false)
-
-  const down = (e: React.PointerEvent) => {
-    if (locked) return
-    start.current = { x: e.clientX, y: e.clientY }
-    fired.current = false
-  }
-  const move = (e: React.PointerEvent) => {
-    if (locked || !start.current || fired.current) return
-    if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 30) {
-      fired.current = true
-      onTrigger()
-    }
-  }
-  const up = () => {
-    if (!locked && !fired.current) onTrigger() // clic ou simple toucher
-    start.current = null
-  }
-
-  return (
-    <div
-      className={'bz-booster' + (locked ? ' locked' : '')}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={() => (start.current = null)}
-      role="button"
-      aria-label="Ouvrir le booster"
-    >
-      <video
-        ref={floatRef}
-        className={'bz-video' + (opening ? ' hidden' : '')}
-        src={VIDEO_FLOAT}
-        poster={POSTER}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-      />
-      <video
-        ref={openRef}
-        className={'bz-video' + (opening ? '' : ' hidden')}
-        src={VIDEO_OPEN}
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-      />
-    </div>
-  )
-}
-
 // --- Révélation des cinq cartes : on fait glisser la carte du dessus ---
-function Reveal(props: { opening: Opening; startIndex: number; onDone: () => void }) {
-  const { opening, startIndex, onDone } = props
+function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; onDone: () => void }) {
+  const { opening, startIndex, rarity, onDone } = props
   const cards = opening.cards
   const [index, setIndex] = useState(startIndex)
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
@@ -393,8 +319,9 @@ function Reveal(props: { opening: Opening; startIndex: number; onDone: () => voi
   }
 
   return (
-    <div className="bz-reveal">
+    <div className={`bz-reveal rv-${rarity}`}>
       <div className="bz-flash" aria-hidden />
+      <div className="bz-wave" aria-hidden />
       <div className="bz-stack">
         {next && (
           <div className="bz-card behind" key={next.card_id + (index + 1)}>

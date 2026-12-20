@@ -9,7 +9,8 @@
 | 4 | Stock, régénération, ouverture atomique (005_ouverture.sql) | Terminée |
 | 5 | Écran des boosters et animations (v0.3.0) | Terminée |
 | 6 | Album (v0.4.0) | Terminée |
-| 7 | Administration, mot de passe provisoire, installation, sauvegarde (v0.5.1) | Livrée, à valider |
+| 7 | Administration, mot de passe provisoire, installation, sauvegarde (v0.5.1) | Terminée |
+| 8 | Refonte visuelle et nouveau booster animé (v0.6.0) | Livrée, à valider |
 
 ## Décisions techniques
 
@@ -63,3 +64,11 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 
 - 0.5.2 : œil pour afficher/masquer les mots de passe (connexion, changement de mot de passe) ; les cartes de la révélation passent aussi au simple toucher.
 - 0.5.3 : guide « Installer l'application » (iPhone, Android, ordinateur) dans l'onglet Compte.
+
+## Refonte visuelle (v0.6.0)
+
+- Thème « observatoire céleste » : polices Cinzel (titres) et Nunito Sans (texte), hébergées dans `public/fonts/` (aucun appel à un site externe) ; or dégradé, panneaux translucides, boutons biseautés, poussière d'étoiles en fond, barre du bas avec lueur dorée.
+- Connexion : emblème du portail, panneau à coins ornementés. Album : titre doré, barre de progression avec losange, halos violet (épique) et or (légendaire), ruban NEW.
+- Booster entièrement dessiné par le navigateur (`src/components/BoosterStage.tsx`, image détourée `public/anim/pack.webp`) : plus de vidéo. Repos : flottement, swirl qui tourne, reflet qui éclaire la matière, étincelles. Ouverture : tremblement, fissure de haut en bas, déchirure en deux moitiés, éclats dorés, onde de choc, flash plein écran dont la couleur dépend de la meilleure rareté du booster (le serveur a déjà tiré les cartes : aucune règle modifiée).
+- Si le serveur n'a pas encore répondu quand la déchirure doit commencer, l'animation attend (le booster continue de trembler).
+- Les vidéos `booster_flottant.mp4`, `booster_ouverture.mp4` et `booster_poster.jpg` ne sont plus utilisées (suppression facultative dans GitHub).
