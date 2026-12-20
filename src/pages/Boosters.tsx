@@ -280,8 +280,8 @@ function Booster(props: {
       onTrigger()
     }
   }
-  const up = (e: React.PointerEvent) => {
-    if (!locked && !fired.current && e.pointerType === 'mouse') onTrigger()
+  const up = () => {
+    if (!locked && !fired.current) onTrigger() // clic ou simple toucher
     start.current = null
   }
 

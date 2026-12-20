@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
@@ -109,6 +110,7 @@ export default function Account() {
       <button type="button" className="secondary" onClick={signOut}>
         Se déconnecter
       </button>
+      <p className="version">v{APP_VERSION}</p>
     </div>
   )
 }

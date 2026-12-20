@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version'
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 
@@ -59,6 +60,7 @@ export default function Login() {
           {busy ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>
+      <p className="version">v{APP_VERSION}</p>
     </div>
   )
 }

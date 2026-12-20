@@ -4,11 +4,11 @@
 | --- | --- | --- |
 | 0 | Dépôt GitHub, projet Supabase | Terminée |
 | 1 | Schéma de base, sécurité, comptes, connexion, navigation | Terminée |
-| 2 | Catalogue, placeholders, composant carte | Livrée, à valider |
-| 3 | Moteur de tirage et simulation | À faire |
-| 4 | Stock, régénération, ouverture atomique | À faire |
-| 5 | Écran des boosters et animations | À faire |
-| 6 | Album | À faire |
+| 2 | Catalogue, placeholders, composant carte | Terminée |
+| 3 | Moteur de tirage et simulation | Terminée |
+| 4 | Stock, régénération, ouverture atomique (005_ouverture.sql) | Terminée |
+| 5 | Écran des boosters et animations (v0.3.0) | Terminée |
+| 6 | Album (v0.4.0) | Livrée, à valider |
 | 7 | Administration, finitions, sauvegardes | À faire |
 
 ## Décisions techniques
@@ -26,3 +26,27 @@
   Toile commune 877x1280, corps de carte 845x1184 décalé de (16, 48).
 - Cartes sans illustration : cadre de remplacement par rareté + nom/catégorie écrits par l'application.
 - Page `/admin/catalogue` (administratrice) et bouton « Changer mon mot de passe » (onglet Compte).
+
+## Étape 5 — Écran des boosters (livrée)
+
+- Compteur « Boosters x/10 » et « Prochain mm:ss » (jusqu'au prochain booster, de 10:00 à 00:00 ; masqué quand le stock est plein). Heure de référence = serveur.
+- Booster : vidéo en boucle puis vidéo d'ouverture (muettes, `public/anim/`), fond noir rendu transparent (mix-blend-mode: screen). Ouverture : clic (ordinateur) ou glissement du doigt (téléphone).
+- Appel serveur `open_booster(request_id)` lancé en même temps que la vidéo ; même demande rejouée = aucun double débit.
+- Révélation : 5 cartes empilées, glisser la carte du dessus (ou clic sur ordinateur) ; progression enregistrée via `mark_revealed`; reprise automatique à la première carte non révélée (`get_pending_opening`).
+- Badge NEW affiché selon `is_new` (1er exemplaire).
+- Décor provisoire : fond_d_ouverture (`public/anim/fond.jpg`).
+
+## Versionnage
+
+X.Y.Z : X = version officielle, Y = grande fonctionnalité, Z = petit correctif.
+0.1.0 (étape 1) · 0.2.0 (étape 2) · 0.3.0 (étape 5, boosters) · 0.4.0 (étape 6, album + toucher sur le booster).
+Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché discrètement sur la connexion et l'onglet Compte.
+
+## Étape 6 — Album (livrée, v0.4.0)
+
+- Grille de 3 cartes par ligne, tri par identifiant ; cartes non découvertes = dos de carte, même emplacement.
+- Filtre catégories (défilement horizontal, « Toutes »), filtre rareté (bouton), recherche (loupe) limitée aux cartes découvertes ; filtres combinables.
+- ×N en bas à droite des cartes découvertes ; badge NEW si 1 exemplaire et jamais consultée (`mark_card_seen`, 006_album.sql).
+- Vue agrandie (fond flouté, fermeture par X / clic extérieur / Échap), message pour une carte non découverte.
+- Progression : découvertes / total, %, barre, exemplaires possédés, détail par rareté. Seules les cartes actives comptent.
+- Le booster s'ouvre aussi au simple toucher (téléphone).
