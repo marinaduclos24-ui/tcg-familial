@@ -48,6 +48,7 @@ export default function Album() {
 
   const [catFilter, setCatFilter] = useState<number | null>(null)
   const [rarityFilter, setRarityFilter] = useState<Rarity | null>(null)
+  const [newOnly, setNewOnly] = useState<string[] | null>(null) // cartes « Nouvelles » figées à l'activation du filtre
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [raritySheet, setRaritySheet] = useState(false)
@@ -111,13 +112,20 @@ export default function Album() {
   const visible = useMemo(() => {
     const q = norm(query)
     return cards.filter((c) => {
+      if (newOnly && !newOnly.includes(c.id)) return false
       if (catFilter !== null && c.category_id !== catFilter) return false
       if (rarityFilter && c.rarity !== rarityFilter) return false
       // La recherche ne porte que sur les cartes déjà découvertes
       if (q && !(owned[c.id] && norm(c.name).includes(q))) return false
       return true
     })
-  }, [cards, owned, catFilter, rarityFilter, query])
+  }, [cards, owned, catFilter, rarityFilter, query, newOnly])
+
+  // Même règle que le badge NEW : jamais regardée (et un seul exemplaire)
+  const newIds = useMemo(
+    () => cards.filter((c) => owned[c.id] && owned[c.id].quantity === 1 && !owned[c.id].seen).map((c) => c.id),
+    [cards, owned],
+  )
 
   const stats = useMemo(() => {
     const total = cards.length
@@ -158,7 +166,7 @@ export default function Album() {
   }
 
   const zoomCard = zoomId ? cards.find((c) => c.id === zoomId) : undefined
-  const filtersActive = catFilter !== null || rarityFilter !== null || query !== ''
+  const filtersActive = catFilter !== null || rarityFilter !== null || query !== '' || newOnly !== null
 
   return (
     <div className="album">
@@ -182,9 +190,23 @@ export default function Album() {
 
       <div className="album-tools">
         <div className="album-cats" role="tablist" aria-label="Catégories">
-          <button className={'chip' + (catFilter === null ? ' on' : '')} onClick={() => setCatFilter(null)}>
+          <button
+            className={'chip' + (catFilter === null && newOnly === null ? ' on' : '')}
+            onClick={() => {
+              setCatFilter(null)
+              setNewOnly(null)
+            }}
+          >
             Toutes
           </button>
+          {(newIds.length > 0 || newOnly !== null) && (
+            <button
+              className={'chip chip-new' + (newOnly !== null ? ' on' : '')}
+              onClick={() => setNewOnly(newOnly !== null ? null : newIds)}
+            >
+              Nouvelles · {newOnly !== null ? newOnly.length : newIds.length}
+            </button>
+          )}
           {cats.map((c) => (
             <button key={c.id} className={'chip' + (catFilter === c.id ? ' on' : '')} onClick={() => setCatFilter(c.id)}>
               {c.name}

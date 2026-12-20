@@ -75,3 +75,10 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 - 0.6.1 : sons d'ouverture fabriqués par le navigateur (`src/sound.ts`) : montée en tension, craquement, grondement et carillon du flash qui s'enrichissent avec la rareté (nappe de voix et étincelles pour l'épique et le légendaire), petit carillon à l'apparition d'une carte épique/légendaire, souffle au passage d'une carte. Interrupteur « Sons » dans l'onglet Compte (mémorisé sur l'appareil).
 - 0.6.2 : son de passage de carte retravaillé (frottement du carton puis léger claquement quand la suivante se pose, variation à chaque carte).
 - 0.6.3 : onglet Compte, tous les boutons (sons, mot de passe, installation, membres, catalogue, déconnexion) ont le même gabarit.
+
+## Version 0.7.0
+
+- Animation du booster allégée pour les téléphones modestes : flash et rayons dessinés sur un canevas (plus d'éléments géants), reflet par simple déplacement, plus de flou ni de filtre animé, images préchargées, et mode léger automatique (moins d'effets) si l'appareil est lent, mémorisé sur l'appareil (clé `tcg-leger`).
+- Compte : note « Comment ça marche ? », réglage « Récapitulatif après ouverture » (activé par défaut).
+- Révélation : écran récapitulatif des 5 cartes (cartes NEW marquées) après la dernière carte, désactivable dans Compte.
+- Album : puce « Nouvelles · N » qui n'affiche que les cartes jamais regardées (liste figée pendant la consultation).

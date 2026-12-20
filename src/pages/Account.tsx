@@ -5,6 +5,8 @@ import { useAuth } from '../AuthContext'
 import { supabase } from '../supabase'
 import PasswordInput from '../components/PasswordInput'
 import InstallGuide from '../components/InstallGuide'
+import HowItWorks from '../components/HowItWorks'
+import { isRecapOn, setRecapOn } from '../settings'
 import { isSoundOn, setSoundOn, playCardChime } from '../sound'
 
 const MIN_LENGTH = 8
@@ -101,6 +103,7 @@ function ChangePassword() {
 export default function Account() {
   const { profile, signOut } = useAuth()
   const [sound, setSound] = useState(isSoundOn())
+  const [recap, setRecap] = useState(isRecapOn())
   return (
     <div className="page page-center">
       <h2 className="brand">{profile?.display_name}</h2>
@@ -119,7 +122,19 @@ export default function Account() {
       >
         Sons : {sound ? 'activés' : 'désactivés'}
       </button>
+      <button
+        type="button"
+        className="acc-btn"
+        aria-pressed={recap}
+        onClick={() => {
+          setRecapOn(!recap)
+          setRecap(!recap)
+        }}
+      >
+        Récapitulatif après ouverture : {recap ? 'activé' : 'désactivé'}
+      </button>
       <ChangePassword />
+      <HowItWorks />
       <InstallGuide />
       {profile?.is_admin && (
         <>

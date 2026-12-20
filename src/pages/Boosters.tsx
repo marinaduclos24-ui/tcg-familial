@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import Card from '../components/Card'
 import BoosterStage from '../components/BoosterStage'
 import { playCardChime, playSwipe } from '../sound'
+import { isRecapOn } from '../settings'
 import { cardImageUrl, type CardData, type Rarity } from '../cards'
 
 // --- Types des réponses du serveur (fonctions de 005_ouverture.sql) ---
@@ -252,6 +253,7 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
   const cards = opening.cards
   const [index, setIndex] = useState(startIndex)
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
+  const [recap, setRecap] = useState(false)
   const [leaving, setLeaving] = useState<{ x: number; y: number } | null>(null)
   const origin = useRef<{ x: number; y: number; t: number } | null>(null)
   const moved = useRef(false)
@@ -284,8 +286,10 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
     window.setTimeout(() => {
       setLeaving(null)
       setDrag({ x: 0, y: 0, active: false })
-      if (next >= cards.length) onDone()
-      else setIndex(next)
+      if (next >= cards.length) {
+        if (isRecapOn()) setRecap(true)
+        else onDone()
+      } else setIndex(next)
     }, 260)
   }
 
@@ -329,6 +333,8 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
     opacity: leaving ? 0 : 1,
   }
 
+  if (recap) return <Recap cards={cards} onDone={onDone} />
+
   return (
     <div className={`bz-reveal rv-${rarity}`}>
       <div className="bz-flash" aria-hidden />
@@ -360,6 +366,27 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
           <span key={c.position} className={i < index ? 'done' : i === index ? 'now' : ''} />
         ))}
       </div>
+    </div>
+  )
+}
+
+// --- Récapitulatif : les 5 cartes du booster, une dernière fois ---
+function Recap(props: { cards: OpeningCard[]; onDone: () => void }) {
+  const { cards, onDone } = props
+  return (
+    <div className="bz-reveal bz-recap">
+      <h2 className="brand">Ton tirage</h2>
+      <div className="recap-grid">
+        {cards.map((c, i) => (
+          <div key={c.position} className={`recap-card r-${c.rarity}`} style={{ animationDelay: `${i * 90}ms` }}>
+            <Card card={{ ...c, id: c.card_id }} thumb />
+            {c.is_new && <span className="recap-new">NEW</span>}
+          </div>
+        ))}
+      </div>
+      <button className="primary recap-ok" onClick={onDone}>
+        Continuer
+      </button>
     </div>
   )
 }
