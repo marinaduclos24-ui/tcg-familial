@@ -8,7 +8,8 @@ import { RARITY_LABEL, type CardData, type Rarity } from '../cards'
 
 type Cat = { id: number; name: string }
 type CatalogCard = CardData & { category_id: number }
-type Owned = { quantity: number; seen: boolean }
+type Owned = { quantity: number; seen: boolean; variantUnseen: boolean; display: number | null }
+type Variant = { position: number; image_key: string }
 
 const RARITIES: Rarity[] = ['commune', 'rare', 'epique', 'legendaire']
 const RARITY_PLURAL: Record<Rarity, string> = {
@@ -57,18 +58,23 @@ export default function Album() {
   const [raritySheet, setRaritySheet] = useState(false)
   const [statsSheet, setStatsSheet] = useState(false)
   const [zoomId, setZoomId] = useState<string | null>(null)
+  const [variants, setVariants] = useState<Record<string, Variant[]>>({})
+  const [ownedVariants, setOwnedVariants] = useState<Record<string, number[]>>({})
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
 
   const load = useCallback(async () => {
-    const [c, k, o] = await Promise.all([
+    const [c, k, o, vs, ov] = await Promise.all([
+
       supabase.from('categories').select('id, name').order('sort_order'),
       supabase
         .from('cards')
         .select('id, name, rarity, category_id, image_key')
         .eq('is_active', true)
         .order('id'),
-      supabase.from('player_cards').select('card_id, quantity, seen'),
+      supabase.from('player_cards').select('card_id, quantity, seen, variant_unseen, display_variant'),
+      supabase.from('card_variants').select('card_id, position, image_key').order('position'),
+      supabase.from('player_card_variants').select('card_id, position'),
     ])
     if (c.error || k.error || o.error || !c.data || !k.data || !o.data) {
       setLoadState('error')
@@ -83,10 +89,20 @@ export default function Album() {
       })),
     )
     const map: Record<string, Owned> = {}
-    for (const r of o.data as { card_id: string; quantity: number; seen: boolean }[]) {
-      map[r.card_id] = { quantity: r.quantity, seen: r.seen }
+    for (const r of o.data as { card_id: string; quantity: number; seen: boolean; variant_unseen: boolean; display_variant: number | null }[]) {
+      map[r.card_id] = { quantity: r.quantity, seen: r.seen, variantUnseen: r.variant_unseen, display: r.display_variant }
     }
     setOwned(map)
+    const vm: Record<string, Variant[]> = {}
+    for (const r of (vs.data ?? []) as { card_id: string; position: number; image_key: string }[]) {
+      ;(vm[r.card_id] ||= []).push({ position: r.position, image_key: r.image_key })
+    }
+    setVariants(vm)
+    const om: Record<string, number[]> = {}
+    for (const r of (ov.data ?? []) as { card_id: string; position: number }[]) {
+      ;(om[r.card_id] ||= []).push(r.position)
+    }
+    setOwnedVariants(om)
     setLoadState('ok')
   }, [])
 
@@ -126,7 +142,7 @@ export default function Album() {
 
   // Même règle que le badge NEW : jamais regardée (et un seul exemplaire)
   const newIds = useMemo(
-    () => cards.filter((c) => owned[c.id] && owned[c.id].quantity === 1 && !owned[c.id].seen).map((c) => c.id),
+    () => cards.filter((c) => owned[c.id] && ((owned[c.id].quantity === 1 && !owned[c.id].seen) || owned[c.id].variantUnseen)).map((c) => c.id),
     [cards, owned],
   )
 
@@ -149,11 +165,25 @@ export default function Album() {
       return
     }
     setZoomId(c.id)
-    if (!o.seen) {
+    if (!o.seen || o.variantUnseen) {
       // Le badge NEW disparaît définitivement dès la consultation
-      setOwned((prev) => ({ ...prev, [c.id]: { ...prev[c.id], seen: true } }))
+      setOwned((prev) => ({ ...prev, [c.id]: { ...prev[c.id], seen: true, variantUnseen: false } }))
       supabase.rpc('mark_card_seen', { p_card_id: c.id }).then(() => notifyCardsChanged())
     }
+  }
+
+  // Image affichée : la tenue choisie (ou la dernière obtenue) pour les cartes à tenues
+  const shown = (c: CatalogCard): CatalogCard => {
+    const o = owned[c.id]
+    const vs = variants[c.id]
+    if (!o || !vs || o.display == null) return c
+    const v = vs.find((x) => x.position === o.display)
+    return v ? { ...c, image_key: v.image_key } : c
+  }
+
+  const pickVariant = (cardId: string, position: number) => {
+    setOwned((prev) => ({ ...prev, [cardId]: { ...prev[cardId], display: position } }))
+    supabase.rpc('set_card_variant', { p_card_id: cardId, p_position: position }).then(() => {})
   }
 
   if (loadState === 'loading') return <Splash compact />
@@ -258,9 +288,9 @@ export default function Album() {
           const o = owned[c.id]
           return (
             <button key={c.id} className={"album-cell" + (owned[c.id] ? " r-" + c.rarity : "")} onClick={() => open(c)} aria-label={o ? c.name : 'Carte non découverte'}>
-              <Card card={c} back={!o} thumb />
+              <Card card={shown(c)} back={!o} thumb />
               {o && <span className="album-qty">×{o.quantity}</span>}
-              {o && o.quantity === 1 && !o.seen && <span className="album-new">NEW</span>}
+              {o && ((o.quantity === 1 && !o.seen) || o.variantUnseen) && <span className="album-new">NEW</span>}
             </button>
           )
         })}
@@ -279,7 +309,34 @@ export default function Album() {
             ×
           </button>
           <div className="zoom-card" onClick={(e) => e.stopPropagation()}>
-            <TiltCard card={zoomCard} />
+            <TiltCard card={shown(zoomCard)} key={shown(zoomCard).image_key ?? zoomCard.id} />
+            {(variants[zoomCard.id]?.length ?? 0) > 1 && (
+              <div className="variants" aria-label="Tenues">
+                <span className="variants-title">
+                  Tenues : {(ownedVariants[zoomCard.id] ?? []).length} / {variants[zoomCard.id].length}
+                </span>
+                <div className="variants-row">
+                  {variants[zoomCard.id].map((v) => {
+                    const has = (ownedVariants[zoomCard.id] ?? []).includes(v.position)
+                    const on = owned[zoomCard.id]?.display === v.position
+                    return has ? (
+                      <button
+                        key={v.position}
+                        className={'variant' + (on ? ' on' : '')}
+                        onClick={() => pickVariant(zoomCard.id, v.position)}
+                        aria-label={`Tenue ${v.position}`}
+                      >
+                        <Card card={{ ...zoomCard, image_key: v.image_key }} thumb />
+                      </button>
+                    ) : (
+                      <span key={v.position} className="variant locked" aria-label="Tenue non découverte">
+                        <Card back thumb />
+                      </span>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

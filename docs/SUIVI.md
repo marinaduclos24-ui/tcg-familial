@@ -89,3 +89,14 @@ Le numéro est défini dans `src/version.ts` (et `package.json`) et affiché dis
 - Légendaire : ralenti juste avant le flash + battements de cœur (son « tension »).
 - Écran de chargement avec l'emblème du portail (Splash + écran de démarrage dans index.html).
 - Transitions entre onglets (glissement léger, selon le sens).
+
+## 0.9.0 — Fusion de cartes (C-136 → C-137)
+- Règle validée : fusion automatique à l'ouverture. Quand un booster donne un 2e exemplaire (ou plus) de C-136, le doublon est consommé (le joueur garde 1 C-136) et il reçoit C-137. C-137 n'est jamais tirée dans un booster (colonne `cards.fused_from`). Elle compte dans la progression ; elle ne sera PAS échangeable (à appliquer dans la V2 échanges). Les compteurs de garantie ne sont pas touchés.
+- Serveur : `012_fusion.sql` (fonction `_grant_card`, ouverture modifiée, rattrapage des doublons existants, auto-test `selftest_fusion()`).
+- Écran : après le doublon, la carte fusionnée apparaît avec l'étiquette « FUSION ! » ; le récapitulatif la montre aussi.
+
+## 0.10.0 — Tenues multiples (Papijac)
+- Une carte peut avoir plusieurs tenues (images) : Papijac (C-029) en a 5. Une seule découverte pour la progression (1/146).
+- À chaque tirage de la carte : une tenue nouvelle d'abord (tant qu'il en reste), puis au hasard. Nouvelle tenue = badge NEW (« NOUVELLE TENUE » dans le booster) + point doré.
+- Album : la dernière tenue obtenue s'affiche ; en zoom, une rangée de tenues permet de choisir celle qui s'affiche (les tenues non obtenues sont des dos de carte).
+- Serveur : `013_tenues.sql` (tables card_variants / player_card_variants, auto-test `selftest_tenues()`).

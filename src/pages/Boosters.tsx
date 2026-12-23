@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../supabase'
 import Card from '../components/Card'
 import BoosterStage from '../components/BoosterStage'
@@ -15,7 +15,30 @@ type Status = {
   seconds_to_next: number | null
 }
 
-type OpeningCard = Omit<CardData, 'id'> & { card_id: string; position: number; is_new: boolean }
+type Fusion = Omit<CardData, 'id'> & { card_id: string; is_new: boolean }
+type OpeningCard = Omit<CardData, 'id'> & {
+  card_id: string
+  position: number
+  is_new: boolean
+  card_new?: boolean
+  fusion?: Fusion | null
+  isFusion?: boolean // carte ajoutée à l'affichage : résultat d'une fusion
+}
+
+// Cartes à montrer : chaque doublon qui fusionne est suivi de la carte obtenue par fusion
+function expandCards(cards: OpeningCard[]): OpeningCard[] {
+  const out: OpeningCard[] = []
+  for (const c of cards) {
+    out.push(c)
+    if (c.fusion) out.push({ ...c.fusion, position: c.position, isFusion: true, fusion: null })
+  }
+  return out
+}
+
+// Nombre de cartes tirées (sans les fusions) parmi les n premières cartes affichées
+function drawnCount(shown: OpeningCard[], n: number): number {
+  return shown.slice(0, n).filter((c) => !c.isFusion).length
+}
 
 type Opening = {
   opening_id: string
@@ -173,7 +196,15 @@ export default function Boosters() {
     if (o.status) applyStatus(o.status)
     openingRef.current = o
     setOpening(o)
-    setStartIndex(o.resumed ? Math.min(o.revealed_count, o.cards.length - 1) : 0)
+    if (o.resumed) {
+      // reprise : on repart de la première carte affichée non encore révélée
+      const shown = expandCards(o.cards)
+      let idx = shown.length - 1
+      for (let i = 0; i < shown.length; i++) {
+        if (drawnCount(shown, i + 1) > o.revealed_count) { idx = i; break }
+      }
+      setStartIndex(idx)
+    } else setStartIndex(0)
     setBest(bestRarity(o.cards))
     // La phase passe à « reveal » quand l'animation atteint son flash blanc (onPeak)
     busy.current = false
@@ -257,7 +288,7 @@ export default function Boosters() {
 // --- Révélation des cinq cartes : on fait glisser la carte du dessus ---
 function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; onDone: () => void }) {
   const { opening, startIndex, rarity, onDone } = props
-  const cards = opening.cards
+  const cards = useMemo(() => expandCards(opening.cards), [opening.cards])
   const [index, setIndex] = useState(startIndex)
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false })
   const [recap, setRecap] = useState(false)
@@ -289,7 +320,7 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
     setLeaving({ x: (dx / norm) * far, y: (dy / norm) * far })
     const next = index + 1
     // On enregistre la progression côté serveur (cumulative : sans risque si rejouée)
-    supabase.rpc('mark_revealed', { p_opening_id: opening.opening_id, p_count: next }).then(() => {})
+    supabase.rpc('mark_revealed', { p_opening_id: opening.opening_id, p_count: drawnCount(cards, next) }).then(() => {})
     window.setTimeout(() => {
       setLeaving(null)
       setDrag({ x: 0, y: 0, active: false })
@@ -365,12 +396,13 @@ function Reveal(props: { opening: Opening; startIndex: number; rarity: Rarity; o
           }}
         >
           <Card card={{ ...card, id: card.card_id }} />
-          {card.is_new && <span className="bz-new">NEW</span>}
+          {card.isFusion && <span className="bz-fusion">FUSION !</span>}
+          {card.is_new && <span className="bz-new">{card.card_new === false ? 'NOUVELLE TENUE' : 'NEW'}</span>}
         </div>
       </div>
       <div className="bz-dots" aria-label={`Carte ${index + 1} sur ${cards.length}`}>
         {cards.map((c, i) => (
-          <span key={c.position} className={i < index ? 'done' : i === index ? 'now' : ''} />
+          <span key={c.card_id + c.position + i} className={i < index ? 'done' : i === index ? 'now' : ''} />
         ))}
       </div>
     </div>
@@ -385,9 +417,10 @@ function Recap(props: { cards: OpeningCard[]; onDone: () => void }) {
       <h2 className="brand">Ton tirage</h2>
       <div className="recap-grid">
         {cards.map((c, i) => (
-          <div key={c.position} className={`recap-card r-${c.rarity}`} style={{ animationDelay: `${i * 90}ms` }}>
+          <div key={c.card_id + c.position} className={`recap-card r-${c.rarity}`} style={{ animationDelay: `${i * 90}ms` }}>
             <Card card={{ ...c, id: c.card_id }} thumb />
-            {c.is_new && <span className="recap-new">NEW</span>}
+            {c.isFusion && <span className="recap-fusion">FUSION</span>}
+            {c.is_new && <span className="recap-new">{c.card_new === false ? 'TENUE' : 'NEW'}</span>}
           </div>
         ))}
       </div>
